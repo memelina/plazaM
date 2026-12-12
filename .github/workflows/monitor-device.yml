@@ -3,8 +3,7 @@ name: Monitor kiosk devices
 on:
   schedule:
     # UTC; pasul de mai jos limitează verificările efective la ora României
-    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 6-19 * * *"
-  workflow_dispatch:
+   - cron: "*/5 6-19 * * *"
 
 permissions:
   contents: read
