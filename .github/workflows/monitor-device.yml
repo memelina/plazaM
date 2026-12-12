@@ -2,7 +2,8 @@ name: Monitor kiosk devices
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # UTC; pasul de mai jos limitează verificările efective la ora României
+    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 6-19 * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,18 +19,37 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - name: Check Bucharest monitoring window
+        id: monitoring_window
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          local_hour="$(TZ=Europe/Bucharest date +%-H)"
+          if [ "$local_hour" -ge 9 ] && [ "$local_hour" -lt 22 ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.monitoring_window.outputs.enabled == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: steps.monitoring_window.outputs.enabled == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install monitor dependencies
+        if: steps.monitoring_window.outputs.enabled == 'true'
         run: pip install google-auth google-cloud-firestore sendgrid
 
       - name: Check device heartbeat
+        if: steps.monitoring_window.outputs.enabled == 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
