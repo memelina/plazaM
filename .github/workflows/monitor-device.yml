@@ -3,7 +3,7 @@ name: Monitor kiosk devices
 
 on:
   schedule:
-    - cron: "*/5 7-19 * * *"
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 8-21 * * *"
   workflow_dispatch:
 
 permissions:
